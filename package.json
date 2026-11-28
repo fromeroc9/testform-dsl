@@ -4,7 +4,7 @@
   "description": "Declarative Test-as-Code orchestration for Git: Gherkin IntelliSense, variables autoload, native Test Explorer, state management, and quality gates.",
   "version": "1.0.7",
   "publisher": "fromeroc9",
-  "license": "GPL-3.0-or-later",
+  "license": "Apache-2.0",
   "author": "Flavio Romero <flavio.arc9@gmail.com>",
   "repository": {
     "type": "git",

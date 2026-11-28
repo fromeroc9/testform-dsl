@@ -1,4 +1,4 @@
-<p align="center">
+﻿<p align="center">
   <img src="assets/logo.png" alt="Testform Logo" width="90" height="90" />
 </p>
 
@@ -14,13 +14,13 @@
   <a href="https://open-vsx.org/extension/fromeroc9/testform-dsl"><img src="https://img.shields.io/badge/Open%20VSX-Registry-9E00FF?style=flat-square&logo=eclipseche&logoColor=white" alt="Open VSX Registry" /></a>
   <a href="https://www.npmjs.com/package/@fromeroc9/testform"><img src="https://img.shields.io/npm/v/@fromeroc9/testform/beta?style=flat-square&color=4F46E5&label=CLI%20beta" alt="NPM Beta Version" /></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0-blue.svg" alt="Extension Version v1.2.0" /></a>
-  <a href="https://github.com/fromeroc9/testform-vscode/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green.svg" alt="License: GPL-3.0-or-later" /></a>
+  <a href="https://github.com/fromeroc9/testform-vscode/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License: Apache-2.0" /></a>
   <a href="https://fromeroc9.github.io/testform-docs/"><img src="https://img.shields.io/badge/docs-testform-blue?style=flat-square&logo=gitbook&logoColor=white" alt="Documentation Portal" /></a>
 </p>
 
 ---
 
-## 🌟 Overview
+## ðŸŒŸ Overview
 
 The **Testform** extension transforms Visual Studio Code into a full-featured Integrated Development Environment (IDE) for **Test-as-Code**. 
 
@@ -28,19 +28,19 @@ Whether you are writing declarative test cases, orchestrating test runs, managin
 
 ---
 
-## 🌐 The Testform Ecosystem
+## ðŸŒ The Testform Ecosystem
 
 The Testform ecosystem brings declarative Test-as-Code to your entire engineering workflow through three unified solutions:
 
 | Solution | Description | Repositories & Registries |
 | :--- | :--- | :--- |
-| ⚡ **Testform CLI** | Core declarative Test-as-Code state orchestration engine for Git. Planning, reconciliation, and reporting. | [![NPM](https://img.shields.io/badge/npm-package-CB3837?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@fromeroc9/testform@beta) · [GitHub: fromeroc9/testform](https://github.com/fromeroc9/testform) |
-| 📖 **Documentation Portal** | Comprehensive bilingual documentation, guides, architecture deep-dives, CLI reference, and API specs. | 🌐 **[testform-docs Portal](https://fromeroc9.github.io/testform-docs/)** · [GitHub: fromeroc9/testform-docs](https://github.com/fromeroc9/testform-docs) |
-| 🧩 **VS Code Extension** | Official IDE language support: Testform DSL IntelliSense, syntax highlighting, Test Explorer, and state visualizer. | [![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl) [![Open VSX](https://img.shields.io/badge/Open%20VSX-Registry-9E00FF?style=flat-square&logo=eclipseche&logoColor=white)](https://open-vsx.org/extension/fromeroc9/testform-dsl) · [GitHub: fromeroc9/testform-vscode](https://github.com/fromeroc9/testform-vscode) |
+| âš¡ **Testform CLI** | Core declarative Test-as-Code state orchestration engine for Git. Planning, reconciliation, and reporting. | [![NPM](https://img.shields.io/badge/npm-package-CB3837?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@fromeroc9/testform@beta) Â· [GitHub: fromeroc9/testform](https://github.com/fromeroc9/testform) |
+| ðŸ“– **Documentation Portal** | Comprehensive bilingual documentation, guides, architecture deep-dives, CLI reference, and API specs. | ðŸŒ **[testform-docs Portal](https://fromeroc9.github.io/testform-docs/)** Â· [GitHub: fromeroc9/testform-docs](https://github.com/fromeroc9/testform-docs) |
+| ðŸ§© **VS Code Extension** | Official IDE language support: Testform DSL IntelliSense, syntax highlighting, Test Explorer, and state visualizer. | [![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl) [![Open VSX](https://img.shields.io/badge/Open%20VSX-Registry-9E00FF?style=flat-square&logo=eclipseche&logoColor=white)](https://open-vsx.org/extension/fromeroc9/testform-dsl) Â· [GitHub: fromeroc9/testform-vscode](https://github.com/fromeroc9/testform-vscode) |
 
 ---
 
-## 📦 Installation
+## ðŸ“¦ Installation
 
 Install the Testform extension directly from your preferred marketplace or CLI:
 
@@ -53,11 +53,11 @@ Install the Testform extension directly from your preferred marketplace or CLI:
 
 ---
 
-## 📚 Official Documentation
+## ðŸ“š Official Documentation
 
 Comprehensive guides, API specifications, and interactive language references are available at the official documentation portal:
 
-👉 **[Official Testform Documentation Portal](https://fromeroc9.github.io/testform-docs/)**
+ðŸ‘‰ **[Official Testform Documentation Portal](https://fromeroc9.github.io/testform-docs/)**
 
 - **Getting Started:** [Quickstart & Installation Guide](https://fromeroc9.github.io/testform-docs/es/docs/getting-started/)
 - **Configuration Language:** [DSL, Blocks, Providers & State Reference](https://fromeroc9.github.io/testform-docs/es/docs/language/)
@@ -66,9 +66,9 @@ Comprehensive guides, API specifications, and interactive language references ar
 
 ---
 
-## 🚀 Key Features
+## ðŸš€ Key Features
 
-### 1. ⚡ Gherkin & Testform DSL IntelliSense
+### 1. âš¡ Gherkin & Testform DSL IntelliSense
 - **Expression Autocompletion:** Native autocompletion for `${var.*}`, `${local.*}`, `${data.*}`, `${module.*}`, and environment variables `${env.*}` directly inside `.feature` steps and docstrings.
 - **Built-in Functions:** Full IntelliSense and argument snippet insertion for core functions:
   - **Strings:** `lower()`, `upper()`, `trim()`, `trimprefix()`, `trimsuffix()`, `startswith()`, `endswith()`, `replace()`, `split()`, `join()`, `format()`, `substr()`.
@@ -77,31 +77,31 @@ Comprehensive guides, API specifications, and interactive language references ar
 - **Smart Tag Suggestions:** Context-aware completion for identity tags (`@tc-X`, `@tr-X`, `@tp-X`) automatically calculating the next available sequential ID.
 - **Custom Field Tags:** Auto-suggests custom fields and their permitted enum values (e.g. `@priority:Critical`, `@component:Auth`, `@severity:Blocker`).
 
-### 2. 🔄 Multi-Layer Variable & Manifest Autoload
+### 2. ðŸ”„ Multi-Layer Variable & Manifest Autoload
 - Testform continuously monitors your workspace, aggregating variables and local definitions across:
   1. Base manifests (`main.yml`, `testform.yml`).
   2. Domain modular manifests (`variable.yml`, `variables.yml`, `locals.yml`, `data.yml`, `resource.yml`, `output.yml`).
   3. Environment auto-load files (`*.vars.yml`, `*.vars.yaml`) loaded in strict alphabetical order.
 - Immediate autocompletion with live type badges, defaults, and source file locations.
 
-### 3. 🔍 Go to Definition & Hover Documentation
+### 3. ðŸ” Go to Definition & Hover Documentation
 - **F12 / Ctrl+Click:** Jump directly from any `${var.endpoint}` or `${local.auth_token}` reference in a `.feature` file to its YAML definition line.
 - **Rich Hover Cards:** Hover over any variable, local, or module output to inspect its evaluated expression, default value, type, description, and source manifest path.
 - **Cross-File Dependency Navigation:** Navigate `@depends_on("path/to.case.feature.@tc-1")` references with instant jump-to-target.
 
-### 4. 🛡️ Real-Time Diagnostics & Quality Gates
+### 4. ðŸ›¡ï¸ Real-Time Diagnostics & Quality Gates
 - **Undeclared Variables:** Highlights `${var.foo}` or `${local.bar}` references that do not exist in workspace manifests as editor warnings.
 - **Dependency Directives (`@depends_on`):** Detects empty dependency targets, self-dependencies, non-existent internal tags, and missing target feature files.
 - **Identity Uniqueness:** Flags duplicate identity tags (`@tc-X`, `@tr-X`, `@tp-X`) before you run `testform plan` or push to version control.
 - **Schema Validation:** In-editor schema validation for `main.yml`, `variable.yml`, and `*.vars.yml`.
 
-### 5. 🧪 Native Test Explorer (VS Code Test Controller)
+### 5. ðŸ§ª Native Test Explorer (VS Code Test Controller)
 - Deep integration with VS Code's native **Testing** sidebar.
 - Automatically discovers executable test suites (`.run.feature`) and individual test scenarios.
 - Run tests directly from gutter Play icons next to scenarios or feature titles.
 - **Live State Synchronization:** Watches `testform.state` and updates test statuses (`Passed`, `Failed`, `Skipped`, `Unexecuted`) dynamically as executions complete.
 
-### 6. 📊 Testform Sidebar Views
+### 6. ðŸ“Š Testform Sidebar Views
 Located in the dedicated **Testform Activity Bar** tab:
 
 1. **Explorer (`testform.views.state`):**
@@ -130,24 +130,24 @@ Located in the dedicated **Testform Activity Bar** tab:
    - One-click triggers for all core Testform reports (`testcase-summary`, `testrun-summary`, `testrun-detailed`, `testplan-summary`, `defects`, `traceability`, `coverage`, `two-dimensional`, `test-case-activity`).
    - Instant export picker for **Markdown**, **Word (.docx)**, **Excel (.xlsx)**, **JSON**, or **CSV**.
 
-### 7. 📑 Specs & Execution Hub (Webview Dashboard)
+### 7. ðŸ“‘ Specs & Execution Hub (Webview Dashboard)
 - Open a full-screen, interactive dashboard via `Testform: Open Test Cases, Runs & Plans Hub`.
 - Search, filter by tags, and visualize all specifications across your repository.
 - Jump directly to any feature file line or execute targeted speculative plans (`testform plan -target=...`) directly from the UI.
 
-### 8. 🌐 Isolated Workspace Switcher
+### 8. ðŸŒ Isolated Workspace Switcher
 - View and switch between active workspaces (`default`, `staging`, `production`) from the status bar item `$(layers) Testform: <workspace>`.
 - Automatically tracks `.testform/environment`.
 - Prompt-based creation (`testform workspace new <name>`) and deletion of isolated test environments.
 
-### 9. ✨ Intelligent Gherkin Formatter
+### 9. âœ¨ Intelligent Gherkin Formatter
 - Format `.feature` files instantly via `Shift+Alt+F` / `editor.action.formatDocument`.
 - Automatically aligns Feature, Rule, Background, Scenario, steps (`Given`/`When`/`Then`), DocStrings, and Data Tables.
-- Full bilingual keyword support (English and Spanish: `Característica`, `Regla`, `Antecedentes`, `Escenario`, `Dado`, `Cuando`, `Entonces`, `Y`, `Pero`, `Ejemplos`).
+- Full bilingual keyword support (English and Spanish: `CaracterÃ­stica`, `Regla`, `Antecedentes`, `Escenario`, `Dado`, `Cuando`, `Entonces`, `Y`, `Pero`, `Ejemplos`).
 
 ---
 
-## ⌨️ Command Palette Catalog
+## âŒ¨ï¸ Command Palette Catalog
 
 Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS) and type `Testform`:
 
@@ -172,7 +172,7 @@ Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS) and type `Testform`:
 
 ---
 
-## ⚙️ Configuration Settings
+## âš™ï¸ Configuration Settings
 
 Customize extension behavior in your `settings.json`:
 
@@ -225,7 +225,7 @@ Customize extension behavior in your `settings.json`:
 
 ---
 
-## 💡 Code Snippets
+## ðŸ’¡ Code Snippets
 
 ### Gherkin Snippets (`.feature`)
 
@@ -252,7 +252,7 @@ Customize extension behavior in your `settings.json`:
 
 ---
 
-## 📦 Installation & Setup
+## ðŸ“¦ Installation & Setup
 
 ### Prerequisites
 1. **Node.js** (v18.0.0 or higher).
@@ -274,7 +274,7 @@ Customize extension behavior in your `settings.json`:
 
 ---
 
-## 🛠️ Contributing & Development
+## ðŸ› ï¸ Contributing & Development
 
 ```bash
 # 1. Clone repository
@@ -296,17 +296,17 @@ npm run package
 
 ---
 
-## 📋 Release Notes & Changelog
+## ðŸ“‹ Release Notes & Changelog
 
 For a complete and detailed log of changes across versions, see [CHANGELOG.md](CHANGELOG.md):
 
-- **[v1.0.0](CHANGELOG.md#100---2026-10-29)**: Official production release — Full-Screen Specs Hub, bilingual Gherkin LSP, native Test Explorer, state reconciliation, relational state explorer, and YAML manifest autoload.
+- **[v1.0.0](CHANGELOG.md#100---2026-10-29)**: Official production release â€” Full-Screen Specs Hub, bilingual Gherkin LSP, native Test Explorer, state reconciliation, relational state explorer, and YAML manifest autoload.
 
 ---
 
-## 📄 License
+## ðŸ“„ License
 
-This extension is licensed under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**.  
+This extension is licensed under the **Apache License, Version 2.0 (Apache-2.0)**.  
 See [LICENSE](LICENSE) for details.
 
-Developed with ❤️ by **Flavio Romero** (<flavio.arc9@gmail.com>).
+Developed with â¤ï¸ by **Flavio Romero** (<flavio.arc9@gmail.com>).

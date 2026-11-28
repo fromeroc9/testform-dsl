@@ -1,0 +1,5 @@
+﻿Testform DSL for Visual Studio Code
+Copyright (c) 2026 Flavio Romero <flavio.arc9@gmail.com>
+
+This extension bundles and distributes runtime components from Testform (@fromeroc9/testform),
+licensed under the Apache License, Version 2.0.
