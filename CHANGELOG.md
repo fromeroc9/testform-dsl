@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.7] - 2026-11-27
+
+### Added
+
+- **Official `@fromeroc9/testform/sdk` Integration & Type Bridge (`src/shared/sdk-bridge.ts`, `test/sdk-integration.test.ts`):**
+  - Integrated official `@fromeroc9/testform@1.1.1` (`@fromeroc9/testform/sdk`) into `package.json` dependencies and created `src/shared/sdk-bridge.ts` providing safe re-exports for constants (`CONFIG_FILE_NAMES`, `FILE_STATE`, `FILE_BACKEND`, `FILE_CONFIG`, `FILE_DATA`, `SCOPE_CONFIG`, `SCOPE_RESOURCE_MAP`, `VERSION_STATE`), parser types (`ParserScenario`, `ParserStep`, `ParserFeature`, `ParserRule`), and core plan/sync functions (`calculatePlan`, `hashScenario`, `detectAttributeDrift`, `compareCustomFields`, `LocalBackend`).
+  - Added unit test suite in `test/sdk-integration.test.ts` covering SDK re-exports, scenario hashing, attribute drift detection, and plan calculation.
+
+### Changed
+
+- **Unified Configuration Discovery & Scope Normalization (`src/server/workspace-scanner.ts`, `src/client/testing/test-controller.ts`, `src/client/views/state-view.ts`, `esbuild.js`):**
+  - Updated `WorkspaceScanner` and `TestformTestController` to locate project boundaries and configuration files dynamically via SDK `CONFIG_FILE_NAMES` (`main.yml`, `testform.yml`, etc.) instead of hardcoded lists.
+  - Aligned default scopes and scaffold paths in `WorkspaceScanner` directly with `SCOPE_CONFIG` from the Testform SDK.
+  - Updated `StateView` and `TestformTestController` to use canonical `FILE_STATE` and `FILE_BACKEND` constants, and externalized optional peer dependencies in `esbuild.js` (`@aws-sdk/*`, `@azure/storage-blob`, `@google-cloud/storage`, `docx`, `exceljs`, `typescript`).
+
+---
+
 ## [1.0.6] - 2026-11-27
 
 ### Added
