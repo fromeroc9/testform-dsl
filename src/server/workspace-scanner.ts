@@ -11,6 +11,21 @@ import {
   matchesGlobMatchPattern,
   ResourceScope
 } from '../shared/identity';
+import { CONFIG_FILE_NAMES, SCOPE_CONFIG } from '../shared/sdk-bridge';
+
+const DEFAULT_SCOPES: Record<ResourceScope, string> = {
+  testcase: `*${SCOPE_CONFIG.testcase.ext}`,
+  testrun: `*${SCOPE_CONFIG.testrun.ext}`,
+  testplan: `*${SCOPE_CONFIG.testplan.ext}`,
+  bug: `*${SCOPE_CONFIG.bug.ext}`
+};
+
+const DEFAULT_SCAFFOLD_DIRECTORIES: Record<ResourceScope, string> = {
+  testcase: SCOPE_CONFIG.testcase.resource,
+  testrun: 'testruns',
+  testplan: 'testplans',
+  bug: 'bugs'
+};
 
 const SCOPE_TO_LEGACY_KEY: Record<ResourceScope, 'tc' | 'tr' | 'tp' | 'bg'> = {
   testcase: 'tc',
@@ -56,18 +71,8 @@ export class WorkspaceScanner {
       maxIdentityIds: { tc: 0, tr: 0, tp: 0, bg: 0 },
       maxIdentityByScope: { testcase: 0, testrun: 0, testplan: 0, bug: 0 },
       identities: createDefaultIdentities(),
-      scopes: {
-        testcase: '*.case.feature',
-        testrun: '*.run.feature',
-        testplan: '*.plan.feature',
-        bug: '*.bug.feature'
-      },
-      scaffoldDirectories: {
-        testcase: 'testcase',
-        testrun: 'testruns',
-        testplan: 'testplans',
-        bug: 'bugs'
-      },
+      scopes: { ...DEFAULT_SCOPES },
+      scaffoldDirectories: { ...DEFAULT_SCAFFOLD_DIRECTORIES },
       targetFormat: 'tag'
     };
   }
@@ -82,18 +87,8 @@ export class WorkspaceScanner {
     this.config.maxIdentityIds = { tc: 0, tr: 0, tp: 0, bg: 0 };
     this.config.maxIdentityByScope = { testcase: 0, testrun: 0, testplan: 0, bug: 0 };
     this.config.identities = createDefaultIdentities();
-    this.config.scopes = {
-      testcase: '*.case.feature',
-      testrun: '*.run.feature',
-      testplan: '*.plan.feature',
-      bug: '*.bug.feature'
-    };
-    this.config.scaffoldDirectories = {
-      testcase: 'testcase',
-      testrun: 'testruns',
-      testplan: 'testplans',
-      bug: 'bugs'
-    };
+    this.config.scopes = { ...DEFAULT_SCOPES };
+    this.config.scaffoldDirectories = { ...DEFAULT_SCAFFOLD_DIRECTORIES };
     this.explicitIdentityScopes.clear();
     this.declaredModules.clear();
     this.featureFiles.clear();
@@ -123,8 +118,7 @@ export class WorkspaceScanner {
   }
 
   private scanBaseConfig(): string | null {
-    const candidateFiles = ['main.yml', 'main.yaml', 'testform.yml', 'testform.yaml', 'testform.config.yml', 'testform.config.yaml'];
-    for (const file of candidateFiles) {
+    for (const file of CONFIG_FILE_NAMES) {
       const fullPath = path.join(this.workspaceRoot, file);
       if (fs.existsSync(fullPath)) {
         try {
@@ -257,8 +251,7 @@ export class WorkspaceScanner {
    */
   private isNestedProjectBoundary(dir: string): boolean {
     if (path.resolve(dir) === path.resolve(this.workspaceRoot)) return false;
-    const candidateFiles = ['main.yml', 'main.yaml', 'testform.yml', 'testform.yaml', 'testform.config.yml', 'testform.config.yaml'];
-    for (const c of candidateFiles) {
+    for (const c of CONFIG_FILE_NAMES) {
       if (fs.existsSync(path.join(dir, c))) {
         return true;
       }
@@ -438,10 +431,10 @@ export class WorkspaceScanner {
 
     for (let i = 0; i < Math.min(lines.length, 30); i++) {
       const line = lines[i].trim();
-      if (line.includes('@testrun') || line.includes('@testcycle')) specialScope = 'testrun';
-      else if (line.includes('@testplan')) specialScope = 'testplan';
-      else if (line.includes('@testcase')) specialScope = 'testcase';
-      else if (line.includes('@bug')) specialScope = 'bug';
+      if (line.includes(SCOPE_CONFIG.testrun.tag) || line.includes('@testcycle')) specialScope = SCOPE_CONFIG.testrun.resource;
+      else if (line.includes(SCOPE_CONFIG.testplan.tag)) specialScope = SCOPE_CONFIG.testplan.resource;
+      else if (line.includes(SCOPE_CONFIG.testcase.tag)) specialScope = SCOPE_CONFIG.testcase.resource;
+      else if (line.includes(SCOPE_CONFIG.bug.tag)) specialScope = SCOPE_CONFIG.bug.resource;
 
       const featMatch = line.match(/^(?:Feature|Característica):\s*(.+)$/i);
       if (featMatch) {
@@ -450,16 +443,16 @@ export class WorkspaceScanner {
     }
 
     // 2. Scope resolution order: Special tag -> Configured match pattern -> Filename -> default
-    let fileScope: ResourceScope = specialScope || 'testcase';
+    let fileScope: ResourceScope = specialScope || SCOPE_CONFIG.testcase.resource;
     if (!specialScope) {
-      if (matchesGlobMatchPattern(relPath, this.config.scopes.testrun) || lowerRel.endsWith('.run.feature')) {
-        fileScope = 'testrun';
-      } else if (matchesGlobMatchPattern(relPath, this.config.scopes.testplan) || lowerRel.endsWith('.plan.feature')) {
-        fileScope = 'testplan';
-      } else if (matchesGlobMatchPattern(relPath, this.config.scopes.bug) || lowerRel.endsWith('.bug.feature')) {
-        fileScope = 'bug';
-      } else if (matchesGlobMatchPattern(relPath, this.config.scopes.testcase) || lowerRel.endsWith('.case.feature')) {
-        fileScope = 'testcase';
+      if (matchesGlobMatchPattern(relPath, this.config.scopes.testrun) || lowerRel.endsWith(SCOPE_CONFIG.testrun.ext)) {
+        fileScope = SCOPE_CONFIG.testrun.resource;
+      } else if (matchesGlobMatchPattern(relPath, this.config.scopes.testplan) || lowerRel.endsWith(SCOPE_CONFIG.testplan.ext)) {
+        fileScope = SCOPE_CONFIG.testplan.resource;
+      } else if (matchesGlobMatchPattern(relPath, this.config.scopes.bug) || lowerRel.endsWith(SCOPE_CONFIG.bug.ext)) {
+        fileScope = SCOPE_CONFIG.bug.resource;
+      } else if (matchesGlobMatchPattern(relPath, this.config.scopes.testcase) || lowerRel.endsWith(SCOPE_CONFIG.testcase.ext)) {
+        fileScope = SCOPE_CONFIG.testcase.resource;
       }
     }
 
@@ -518,10 +511,7 @@ export class WorkspaceScanner {
         }
 
         const fileNameOnly = path.basename(fullPath);
-        const defaultScaffold =
-          matchedScope === 'testcase' ? 'testcase' :
-          matchedScope === 'testrun' ? 'testruns' :
-          matchedScope === 'testplan' ? 'testplans' : 'bugs';
+        const defaultScaffold = DEFAULT_SCAFFOLD_DIRECTORIES[matchedScope];
         const scaffoldPrefix = (this.config.scaffoldDirectories?.[matchedScope] || defaultScaffold).replace(/^[\/\\]+|[\/\\]+$/g, '');
 
         let delimitedRelPath = relPath;

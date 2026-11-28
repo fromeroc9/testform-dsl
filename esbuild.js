@@ -3,12 +3,23 @@ const esbuild = require('esbuild');
 const isProduction = process.argv.includes('--production');
 const isWatch = process.argv.includes('--watch');
 
+const externalDeps = [
+  'vscode',
+  '@aws-sdk/client-s3',
+  '@aws-sdk/client-dynamodb',
+  '@azure/storage-blob',
+  '@google-cloud/storage',
+  'docx',
+  'exceljs',
+  'typescript'
+];
+
 /** @type {esbuild.BuildOptions} */
 const clientConfig = {
   entryPoints: ['src/client/extension.ts'],
   bundle: true,
   outfile: 'dist/client.js',
-  external: ['vscode'],
+  external: externalDeps,
   format: 'cjs',
   platform: 'node',
   target: 'node18',
@@ -22,6 +33,7 @@ const serverConfig = {
   entryPoints: ['src/server/server.ts'],
   bundle: true,
   outfile: 'dist/server.js',
+  external: externalDeps,
   format: 'cjs',
   platform: 'node',
   target: 'node18',

@@ -8,14 +8,12 @@ import {
   normalizeIdentityTagWithConfig
 } from '../../shared/identity';
 import { loadWorkspaceIdentitiesSync } from '../../shared/identity-config';
+import { CONFIG_FILE_NAMES, FILE_STATE } from '../../shared/sdk-bridge';
 
 function findProjectRoot(filePath: string): string {
   let curr = path.dirname(filePath);
   while (curr && curr !== path.dirname(curr)) {
-    if (fs.existsSync(path.join(curr, 'main.yml')) ||
-        fs.existsSync(path.join(curr, 'main.yaml')) ||
-        fs.existsSync(path.join(curr, 'testform.yml')) ||
-        fs.existsSync(path.join(curr, 'testform.yaml'))) {
+    if (CONFIG_FILE_NAMES.some(fileName => fs.existsSync(path.join(curr, fileName)))) {
       return curr;
     }
     curr = path.dirname(curr);
@@ -82,7 +80,7 @@ export class TestformTestController implements vscode.Disposable {
     this.disposables.push(featureWatcher);
 
     // Watch state file for live updates from apply
-    const stateWatcher = vscode.workspace.createFileSystemWatcher('{testform.state,**/*.state}');
+    const stateWatcher = vscode.workspace.createFileSystemWatcher(`{${FILE_STATE},**/*.state}`);
     stateWatcher.onDidCreate(() => this.syncAllWithState());
     stateWatcher.onDidChange(() => this.syncAllWithState());
     this.disposables.push(stateWatcher);

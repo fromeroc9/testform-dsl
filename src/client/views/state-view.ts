@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { findFirstIdentityMatchInLine } from '../../shared/identity';
 import { loadWorkspaceIdentitiesSync } from '../../shared/identity-config';
+import { FILE_BACKEND, FILE_STATE } from '../../shared/sdk-bridge';
 
 export type StateNodeKind =
   | 'category'
@@ -180,6 +181,35 @@ export class StateTreeProvider implements vscode.TreeDataProvider<StateTreeItem>
     return this.getStateChildren();
   }
 
+  private resolveStateFilePath(rootPath: string): string | undefined {
+    const stateCandidates = [
+      path.join(rootPath, FILE_STATE),
+      path.join(rootPath, '.testform', FILE_STATE)
+    ];
+
+    const backendMetaCandidates = [
+      path.join(rootPath, FILE_BACKEND),
+      path.join(rootPath, '.testform', 'backend.json')
+    ];
+
+    for (const backendPath of backendMetaCandidates) {
+      if (fs.existsSync(backendPath)) {
+        try {
+          const backendMeta = JSON.parse(fs.readFileSync(backendPath, 'utf8'));
+          const customPath = backendMeta?.config?.path;
+          if (backendMeta?.type === 'local' && typeof customPath === 'string' && customPath.trim()) {
+            stateCandidates.unshift(path.resolve(rootPath, customPath.trim()));
+          }
+        } catch {
+          // Ignore malformed backend metadata cache
+        }
+        break;
+      }
+    }
+
+    return stateCandidates.find(p => fs.existsSync(p));
+  }
+
   // ─── STATE MODE: testform.state ──────────────────────────────────────────
   private async getStateChildren(): Promise<StateTreeItem[]> {
     const workspaceFolders = vscode.workspace.workspaceFolders;
@@ -188,11 +218,7 @@ export class StateTreeProvider implements vscode.TreeDataProvider<StateTreeItem>
     }
 
     const rootPath = workspaceFolders[0].uri.fsPath;
-    const stateCandidates = [
-      path.join(rootPath, 'testform.state'),
-      path.join(rootPath, '.testform', 'testform.state')
-    ];
-    const statePath = stateCandidates.find(p => fs.existsSync(p));
+    const statePath = this.resolveStateFilePath(rootPath);
 
     if (!statePath) {
       const item = new StateTreeItem('No state file found (run testform apply or testform plan)', vscode.TreeItemCollapsibleState.None, 'info');
@@ -581,29 +607,23 @@ export class StateTreeProvider implements vscode.TreeDataProvider<StateTreeItem>
     let totalScenarios = 0;
 
     const stateResourceMap = new Map<string, any>();
-    const statePathCandidates = [
-      path.join(rootPath, 'testform.state'),
-      path.join(rootPath, '.testform', 'testform.state')
-    ];
-    for (const sp of statePathCandidates) {
-      if (fs.existsSync(sp)) {
-        try {
-          const raw = fs.readFileSync(sp, 'utf8');
-          const parsed = JSON.parse(raw);
-          const resources = parsed.resources || [];
-          for (const r of resources) {
-            const ident = (r.address || r.identity || '').replace(/\\/g, '/');
-            stateResourceMap.set(ident.toLowerCase(), r);
-            const baseIdent = ident.split('/').pop() || ident;
-            stateResourceMap.set(baseIdent.toLowerCase(), r);
-            const tagMatch = findFirstIdentityMatchInLine(ident, identities);
-            if (tagMatch) {
-              stateResourceMap.set(tagMatch.rawTag.toLowerCase(), r);
-            }
+    const sp = this.resolveStateFilePath(rootPath);
+    if (sp) {
+      try {
+        const raw = fs.readFileSync(sp, 'utf8');
+        const parsed = JSON.parse(raw);
+        const resources = parsed.resources || [];
+        for (const r of resources) {
+          const ident = (r.address || r.identity || '').replace(/\\/g, '/');
+          stateResourceMap.set(ident.toLowerCase(), r);
+          const baseIdent = ident.split('/').pop() || ident;
+          stateResourceMap.set(baseIdent.toLowerCase(), r);
+          const tagMatch = findFirstIdentityMatchInLine(ident, identities);
+          if (tagMatch) {
+            stateResourceMap.set(tagMatch.rawTag.toLowerCase(), r);
           }
-          break;
-        } catch {}
-      }
+        }
+      } catch {}
     }
 
     const extractScenarioFields = (linesArr: string[], startLine: number) => {
