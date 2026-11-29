@@ -373,6 +373,35 @@ export function validateTextDocument(
     }
   }
 
+  // Validate Feature-level tags: Scenario identity tags (@tc-*, @bg-*) are forbidden on Feature header
+  if (fileResourceScope === 'testcase' || fileResourceScope === 'bug') {
+    const tcRegex = buildIdentityRegexForPattern(scanner.config.identities.testcase, { flags: 'i', numericOnly: false });
+    const bgRegex = buildIdentityRegexForPattern(scanner.config.identities.bug, { flags: 'i', numericOnly: false });
+    const maxLine = featureLineIndex >= 0 ? featureLineIndex : 0;
+    for (let i = 0; i < maxLine; i++) {
+      const rawLine = lines[i];
+      const trimmed = rawLine.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const tagRegex = /@[a-zA-Z0-9_.-]+/g;
+      let m: RegExpExecArray | null;
+      while ((m = tagRegex.exec(rawLine)) !== null) {
+        const tag = m[0];
+        if (tcRegex.test(tag) || bgRegex.test(tag)) {
+          diagnostics.push({
+            severity: DiagnosticSeverity.Error,
+            code: 'no-feature-tags',
+            range: {
+              start: { line: i, character: m.index },
+              end: { line: i, character: m.index + tag.length }
+            },
+            message: `Feature-level error (no-feature-tags): Scenario identity tag '${tag}' cannot be placed at the Feature level. In ${fileResourceScope} files, identity tags belong on each individual Scenario.`,
+            source: 'Testform'
+          });
+        }
+      }
+    }
+  }
+
   const isScenarioHeader = (str: string) =>
     /^(?:Scenario|Scenario Outline|Escenario|Esquema del escenario):/i.test(str);
 
@@ -428,7 +457,7 @@ export function validateTextDocument(
     if (resourceType !== 'bug') return;
     const tcTagRegex = buildIdentityRegexForPattern(scanner.config.identities.testcase, { flags: 'i', numericOnly: false });
     const trTagRegex = buildIdentityRegexForPattern(scanner.config.identities.testrun, { flags: 'i', numericOnly: false });
-    const hasTargetTag = Array.from(tags).some(t => tcTagRegex.test(t) || trTagRegex.test(t));
+    const hasTargetTag = Array.from(tags).some(t => tcTagRegex.test(t) || trTagRegex.test(t) || /^@?depends_on\(/i.test(t) || t.toLowerCase() === '@adhoc');
     if (!hasTarget && !hasTrace && !hasTargetTag) {
       const tcSample = `@${parseIdentityPattern(scanner.config.identities.testcase).cleanPattern}`;
       diagnostics.push({
@@ -437,7 +466,7 @@ export function validateTextDocument(
           start: { line, character: 0 },
           end: { line, character: lines[line]?.length || 10 }
         },
-        message: `Integrity Warning (bug-target-integrity): Bug scenario lacks origin traceability. Add a step '* set target = <testcase.identity>' or a tag '${tcSample}'.`,
+        message: `Integrity Warning (bug-target-integrity): Bug scenario lacks origin traceability. Add a tag '@depends_on(${tcSample})' or link under 'Rule: <case.feature>'.`,
         source: 'Testform'
       });
     }
