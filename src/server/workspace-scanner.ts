@@ -77,6 +77,10 @@ export class WorkspaceScanner {
     };
   }
 
+  public getWorkspaceRoot(): string {
+    return this.workspaceRoot;
+  }
+
   public scanAll(): void {
     this.config.variables.clear();
     this.config.locals.clear();

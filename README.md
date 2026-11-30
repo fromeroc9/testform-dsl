@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl"><img src="https://img.shields.io/visual-studio-marketplace/v/fromeroc9.testform-dsl?color=blue&label=VS%20Marketplace" alt="Visual Studio Marketplace Version" /></a>
   <a href="https://open-vsx.org/extension/fromeroc9/testform-dsl"><img src="https://img.shields.io/badge/Open%20VSX-Registry-9E00FF?style=flat-square&logo=eclipseche&logoColor=white" alt="Open VSX Registry" /></a>
-  <a href="https://www.npmjs.com/package/@fromeroc9/testform"><img src="https://img.shields.io/npm/v/@fromeroc9/testform/beta?style=flat-square&color=4F46E5&label=CLI%20beta" alt="NPM Beta Version" /></a>
+  <a href="https://www.npmjs.com/package/@fromeroc9/testform"><img src="https://img.shields.io/npm/v/@fromeroc9/testform?style=flat-square&color=4F46E5&label=CLI%20beta" alt="NPM Beta Version" /></a>
   <a href="https://github.com/fromeroc9/testform-studio"><img src="https://img.shields.io/badge/Testform%20Studio-Web%20%26%20Desktop-7950F2?style=flat-square&logo=react&logoColor=white" alt="Testform Studio" /></a>
   <a href="https://fromeroc9.github.io/testform-docs/"><img src="https://img.shields.io/badge/docs-testform-blue?style=flat-square&logo=gitbook&logoColor=white" alt="Documentation Portal" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License: Apache-2.0" /></a>

@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **Feature-Level Identity Tag Diagnostics (`src/server/diagnostics.ts`):**
+  - Added an error diagnostic when testcase or bug identity tags are placed on a `Feature:` instead of an individual `Scenario:`.
+
+### Changed
+
+- **Licensing & Documentation:**
+  - Relicensed the extension under Apache-2.0 and refreshed the README with the current ecosystem and feature overview.
+
+### Fixed
+
+- **Rule-Scoped Reference Resolution & File Marks (`src/server/reference-resolver.ts`):**
+  - Resolve testcase, testrun, testplan, and bug references under `Rule:` consistently with the CLI, including case-insensitive identity tags.
+  - Added definition, hover, and completion support for `* set run` and local `* set attach` file references.
+
 ## [1.0.7] - 2026-11-27
 
 ### Added

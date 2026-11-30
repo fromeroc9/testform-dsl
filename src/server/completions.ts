@@ -17,6 +17,7 @@ import {
   parseIdentityPattern,
   ResourceScope
 } from '../shared/identity';
+import { findEnclosingRule, listWorkspaceFiles, scenariosForRule } from './reference-resolver';
 
 export const BUILTIN_FUNCTIONS = [
   // Strings
@@ -115,6 +116,30 @@ export function provideCompletions(
   });
 
   const items: CompletionItem[] = [];
+
+  const localReferenceMatch = lineText.match(/^(\s*\*\s*set\s+(run|attach)\s*=\s*)(["']?)(.*)$/i);
+  if (localReferenceMatch) {
+    const kind = localReferenceMatch[2].toLowerCase() as 'run' | 'attach';
+    const quote = localReferenceMatch[3];
+    const typed = localReferenceMatch[4].toLowerCase().replace(/["']$/, '');
+    const replaceFrom = localReferenceMatch[1].length + quote.length;
+    for (const file of listWorkspaceFiles(scanner, kind)) {
+      const relPath = file.relPath;
+      if (typed && !relPath.toLowerCase().includes(typed)) continue;
+      items.push({
+        label: relPath,
+        kind: CompletionItemKind.File,
+        detail: kind === 'run' ? 'Local Test Run (.run.feature)' : 'Local attachment file',
+        filterText: relPath,
+        textEdit: TextEdit.replace(
+          { start: { line: position.line, character: replaceFrom }, end: position },
+          relPath
+        ),
+        insertText: relPath
+      });
+    }
+    return items;
+  }
 
   // 1. Variable completion: ${var.
   if (/\$\{var\.[a-zA-Z0-9_]*$/.test(lineText)) {
@@ -446,89 +471,75 @@ function inferContextValues(docUri: string): { project: string; module: string }
       }
 
       if (enclosingRulePath) {
-        const normRule = enclosingRulePath.toLowerCase().replace(/\\/g, '/');
-        const normRuleBase = normRule.split('/').pop() || normRule;
-        const ruleSlug = normRuleBase.replace(/(\.(case|run|plan|bug))?\.feature$/i, '');
         const prefixCol = scenarioKeywordMatch[1].length;
         const format = (scanner.config.targetFormat || 'tag').toLowerCase();
         const targetScope = isTestrun ? 'testcase' : 'testrun';
 
         const seenTags = new Set<string>();
 
-        for (const [addr, info] of scanner.config.scenarioAddresses.entries()) {
+        for (const info of scenariosForRule(scanner, enclosingRulePath, targetScope)) {
           if (info.scope !== targetScope) continue;
-          const normSource = info.sourceFile.toLowerCase().replace(/\\/g, '/');
-          const normAddr = addr.toLowerCase().replace(/\\/g, '/');
+          const cleanTag = info.tag.replace(/^@/, '');
+          const atTag = `@${cleanTag}`;
+          const fileNameOnly = path.basename(info.sourceFile);
+          const fileSlug = fileNameOnly.replace(/(\.(case|run|plan|bug))?\.feature$/i, '');
+          const canonicalAddr = info.delimitedAddress || info.address;
+          const namespaceAddr = info.namespaceAddress;
+          const basenameAddr = `${fileNameOnly}.${atTag}`;
+          const fileTag = `${fileNameOnly}.${atTag}`;
+          const slugTag = `${fileSlug}.${atTag}`;
+          const scenarioTitle = info.title;
 
-          if (
-            normSource.endsWith(normRule) ||
-            normSource.endsWith(normRuleBase) ||
-            normAddr.includes(normRuleBase) ||
-            normSource.includes(ruleSlug) ||
-            normAddr.includes(ruleSlug)
-          ) {
-            const cleanTag = info.tag.replace(/^@/, '');
-            const atTag = `@${cleanTag}`;
-            const fileNameOnly = path.basename(info.sourceFile);
-            const fileSlug = fileNameOnly.replace(/(\.(case|run|plan|bug))?\.feature$/i, '');
-            const canonicalAddr = info.delimitedAddress || info.address;
-            const namespaceAddr = info.namespaceAddress;
-            const basenameAddr = `${fileNameOnly}.${atTag}`;
-            const fileTag = `${fileNameOnly}.${atTag}`;
-            const slugTag = `${fileSlug}.${atTag}`;
-            const scenarioTitle = info.title;
+          let targetVal: string;
+          switch (format) {
+            case 'tag-bare':
+              targetVal = cleanTag;
+              break;
+            case 'canonical':
+            case 'classic':
+              targetVal = canonicalAddr;
+              break;
+            case 'basename':
+            case 'file-tag':
+              targetVal = basenameAddr;
+              break;
+            case 'namespace':
+              targetVal = namespaceAddr || canonicalAddr;
+              break;
+            case 'slug-tag':
+              targetVal = slugTag;
+              break;
+            case 'name':
+              targetVal = scenarioTitle;
+              break;
+            case 'tag':
+            case 'short':
+            default:
+              targetVal = atTag;
+              break;
+          }
 
-            let targetVal: string;
-            switch (format) {
-              case 'tag-bare':
-                targetVal = cleanTag;
-                break;
-              case 'canonical':
-              case 'classic':
-                targetVal = canonicalAddr;
-                break;
-              case 'basename':
-              case 'file-tag':
-                targetVal = basenameAddr;
-                break;
-              case 'namespace':
-                targetVal = namespaceAddr || canonicalAddr;
-                break;
-              case 'slug-tag':
-                targetVal = slugTag;
-                break;
-              case 'name':
-                targetVal = scenarioTitle;
-                break;
-              case 'tag':
-              case 'short':
-              default:
-                targetVal = atTag;
-                break;
-            }
+          if (!seenTags.has(cleanTag)) {
+            seenTags.add(cleanTag);
 
-            if (!seenTags.has(cleanTag)) {
-              seenTags.add(cleanTag);
-
-              items.push({
-                label: `${cleanTag}: ${info.title}`,
-                kind: CompletionItemKind.Unit,
-                detail: `[${format}] ${targetVal}`,
-                filterText: `${cleanTag} @${cleanTag} ${basenameAddr} ${namespaceAddr || ''} ${fileTag} ${slugTag} ${canonicalAddr} ${info.title} ${targetVal}`,
-                documentation: {
-                  kind: MarkupKind.Markdown,
-                  value: `### 🧪 Test Target\n\n**Title:** ${info.title}\n\n- **Active format:** \`${format}\`\n- **Target:** \`${targetVal}\`\n- **Tag:** \`${info.tag}\`\n- **Rule:** \`${enclosingRulePath}\`\n- **Canonical Address:** \`${canonicalAddr}\`${namespaceAddr ? `\n- **Namespace Address:** \`${namespaceAddr}\`` : ''}\n- **File:** \`${fileNameOnly}\``
+            items.push({
+              label: `${cleanTag}: ${info.title}`,
+              kind: CompletionItemKind.Unit,
+              detail: `[${format}] ${targetVal}`,
+              filterText: `${cleanTag} @${cleanTag} ${basenameAddr} ${namespaceAddr || ''} ${fileTag} ${slugTag} ${canonicalAddr} ${info.title} ${targetVal}`,
+              documentation: {
+                kind: MarkupKind.Markdown,
+                value: `### 🧪 Test Target\n\n**Title:** ${info.title}\n\n- **Active format:** \`${format}\`\n- **Target:** \`${targetVal}\`\n- **Tag:** \`${info.tag}\`\n- **Rule:** \`${enclosingRulePath}\`\n- **Canonical Address:** \`${canonicalAddr}\`${namespaceAddr ? `\n- **Namespace Address:** \`${namespaceAddr}\`` : ''}\n- **File:** \`${fileNameOnly}\``
+              },
+              textEdit: TextEdit.replace(
+                {
+                  start: { line: position.line, character: prefixCol },
+                  end: position
                 },
-                textEdit: TextEdit.replace(
-                  {
-                    start: { line: position.line, character: prefixCol },
-                    end: position
-                  },
-                  targetVal
-                ),
-                insertText: targetVal
-              });
-            }
+                targetVal
+              ),
+              insertText: targetVal
+            });
           }
         }
         if (items.length > 0) return items;
@@ -1348,42 +1359,27 @@ function inferContextValues(docUri: string): { project: string; module: string }
   const dependsOnMatch = lineText.match(/@depends_on\(\s*(["']?)([^"')]*)$/i);
   if (dependsOnMatch) {
     const quote = dependsOnMatch[1];
-    const linesBefore = document.getText({ start: { line: 0, character: 0 }, end: position }).split(/\r?\n/);
-    let enclosingRule = '';
-    for (let i = linesBefore.length - 1; i >= 0; i--) {
-      const m = linesBefore[i].trim().match(/^(?:Rule|Regla):\s*(.+)$/i);
-      if (m) {
-        enclosingRule = m[1].trim();
-        break;
-      }
-    }
+    const enclosingRule = findEnclosingRule(document.getText(), position.line) || '';
 
     // 7.1 If enclosed in a Rule, suggest testcase tags from that Rule file directly
     if (enclosingRule) {
-      const normRule = enclosingRule.replace(/\\/g, '/').toLowerCase();
-      const normBase = normRule.split('/').pop() || normRule;
       const seenRuleScenarios = new Set<string>();
 
-      for (const [addr, info] of scanner.config.scenarioAddresses.entries()) {
-        const normSource = info.sourceFile.replace(/\\/g, '/').toLowerCase();
-        const normAddr = addr.replace(/\\/g, '/').toLowerCase();
+      for (const info of scenariosForRule(scanner, enclosingRule)) {
+        const dedupKey = `${info.sourceFile}:${info.line}:${info.tag}`;
+        if (seenRuleScenarios.has(dedupKey)) continue;
+        seenRuleScenarios.add(dedupKey);
 
-        if (normSource.endsWith(normRule) || normSource.endsWith(normBase) || normAddr.includes(normBase)) {
-          const dedupKey = `${info.sourceFile}:${info.line}:${info.tag}`;
-          if (seenRuleScenarios.has(dedupKey)) continue;
-          seenRuleScenarios.add(dedupKey);
-
-          items.push({
-            label: info.tag,
-            kind: CompletionItemKind.Unit,
-            detail: `Rule Test Case (${info.title})`,
-            documentation: {
-              kind: MarkupKind.Markdown,
-              value: `### 🧪 Test Case Target\n\n**Title:** ${info.title}\n\n- **Tag:** \`${info.tag}\`\n- **Rule:** \`${enclosingRule}\``
-            },
-            insertText: quote ? `${info.tag}${quote}` : info.tag
-          });
-        }
+        items.push({
+          label: info.tag,
+          kind: CompletionItemKind.Unit,
+          detail: `Rule Test Case (${info.title})`,
+          documentation: {
+            kind: MarkupKind.Markdown,
+            value: `### 🧪 Test Case Target\n\n**Title:** ${info.title}\n\n- **Tag:** \`${info.tag}\`\n- **Rule:** \`${enclosingRule}\``
+          },
+          insertText: quote ? `${info.tag}${quote}` : info.tag
+        });
       }
     }
 
@@ -1509,41 +1505,26 @@ function inferContextValues(docUri: string): { project: string; module: string }
 
     // If inside a testrun or bug Rule, suggest testcases of that specific Rule
     if (isTestrun || isBug) {
-      const linesBefore = document.getText({ start: { line: 0, character: 0 }, end: position }).split(/\r?\n/);
-      let enclosingRule = '';
-      for (let i = linesBefore.length - 1; i >= 0; i--) {
-        const m = linesBefore[i].trim().match(/^(?:Rule|Regla):\s*(.+)$/i);
-        if (m) {
-          enclosingRule = m[1].trim();
-          break;
-        }
-      }
+      const enclosingRule = findEnclosingRule(document.getText(), position.line) || '';
 
       if (enclosingRule) {
-        const normRule = enclosingRule.replace(/\\/g, '/').toLowerCase();
-        const normBase = normRule.split('/').pop() || normRule;
         const seenRuleScenarios = new Set<string>();
 
-        for (const [addr, info] of scanner.config.scenarioAddresses.entries()) {
-          const normSource = info.sourceFile.replace(/\\/g, '/').toLowerCase();
-          const normAddr = addr.replace(/\\/g, '/').toLowerCase();
+        for (const info of scenariosForRule(scanner, enclosingRule)) {
+          const dedupKey = `${info.sourceFile}:${info.line}:${info.tag}`;
+          if (seenRuleScenarios.has(dedupKey)) continue;
+          seenRuleScenarios.add(dedupKey);
 
-          if (normSource.endsWith(normRule) || normSource.endsWith(normBase) || normAddr.includes(normBase)) {
-            const dedupKey = `${info.sourceFile}:${info.line}:${info.tag}`;
-            if (seenRuleScenarios.has(dedupKey)) continue;
-            seenRuleScenarios.add(dedupKey);
-
-            const cleanTag = info.tag.replace(/^@/, '');
-            items.push({
-              label: cleanTag,
-              kind: CompletionItemKind.Unit,
-              documentation: {
-                kind: MarkupKind.Markdown,
-                value: `### 🧪 Test Case Target\n\n**Title:** ${info.title}\n\n- **Tag:** \`${info.tag}\`\n- **Rule:** \`${enclosingRule}\``
-              },
-              insertText: cleanTag
-            });
-          }
+          const cleanTag = info.tag.replace(/^@/, '');
+          items.push({
+            label: cleanTag,
+            kind: CompletionItemKind.Unit,
+            documentation: {
+              kind: MarkupKind.Markdown,
+              value: `### 🧪 Test Case Target\n\n**Title:** ${info.title}\n\n- **Tag:** \`${info.tag}\`\n- **Rule:** \`${enclosingRule}\``
+            },
+            insertText: cleanTag
+          });
         }
       }
     }

@@ -2,7 +2,14 @@ import * as path from 'path';
 import { Hover, MarkupKind, Position } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { WorkspaceScanner } from './workspace-scanner';
-import { findAllIdentityMatchesInLine, findScenarioByIdentityTag } from '../shared/identity';
+import { findAllIdentityMatchesInLine } from '../shared/identity';
+import {
+  findEnclosingRule,
+  resolveDocumentTag,
+  resolveFeatureReference,
+  resolveLocalFileReference,
+  resolveScenarioReference
+} from './reference-resolver';
 
 export function provideHover(
   document: TextDocument,
@@ -133,6 +140,26 @@ export function provideHover(
     end: { line: position.line + 1, character: 0 }
   });
 
+  const setReferenceMatch = lineText.match(/^\s*\*\s*set\s+(run|attach)\s*=\s*(.+?)\s*$/i);
+  if (setReferenceMatch) {
+    const kind = setReferenceMatch[1].toLowerCase() as 'run' | 'attach';
+    const rawReference = setReferenceMatch[2].trim();
+    const targetFile = resolveLocalFileReference(scanner, document, rawReference, kind);
+    const displayName = targetFile ? path.basename(targetFile) : rawReference.replace(/^["']|["']$/g, '');
+    return {
+      contents: {
+        kind: MarkupKind.Markdown,
+        value: [
+          `### ${kind === 'run' ? '🚀 Test Run' : '📎 Attachment'} Reference`,
+          `**Reference:** \`${displayName}\``,
+          targetFile
+            ? `**Resolved path:** \`${targetFile}\`\n\n*Use F12 or Ctrl+Click to open the local file.*`
+            : `⚠️ Local file not found in the workspace.`
+        ].join('\n\n')
+      }
+    };
+  }
+
   // 2. Hover on @depends_on(...)
   const dependsOnMatch = lineText.match(/@depends_on\s*\(\s*([^)]+)\s*\)/);
   if (dependsOnMatch) {
@@ -140,85 +167,46 @@ export function provideHover(
     for (const tm of targetMatches) {
       const address = (tm[1] ?? tm[2] ?? '').trim();
       if (!address) continue;
+      const enclosingRule = findEnclosingRule(document.getText(), position.line);
 
       if (address.startsWith('@')) {
-        // 1. Internal dependency within current feature file
-        const lines = document.getText().split(/\r?\n/);
-        for (let i = 0; i < lines.length; i++) {
-          if (new RegExp(`^\\s*${address.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(lines[i])) {
-            let title = address;
-            for (let j = i; j < Math.min(lines.length, i + 5); j++) {
-              const tmTitle = lines[j].match(/^(?:Scenario|Scenario Outline|Escenario|Esquema del escenario)\s*:\s*(.*)$/i);
-              if (tmTitle) {
-                title = tmTitle[1].trim();
-                break;
-              }
+        const internal = enclosingRule
+          ? null
+          : resolveDocumentTag(document, position.line, address, scanner);
+        if (internal) {
+          return {
+            contents: {
+              kind: MarkupKind.Markdown,
+              value: [
+                `### 🔗 Target Dependency: \`${address}\``,
+                `**Scenario:** ${internal.title}`,
+                `**Type:** Internal reference within this feature file`,
+                `---`,
+                `*Location:* Line ${internal.line + 1}`
+              ].join('\n\n')
             }
-            return {
-              contents: {
-                kind: MarkupKind.Markdown,
-                value: [
-                  `### 🔗 Target Dependency: \`${address}\``,
-                  `**Scenario:** ${title}`,
-                  `**Type:** Internal reference within this feature file`,
-                  `---`,
-                  `*Location:* Line ${i + 1}`
-                ].join('\n\n')
-              }
-            };
-          }
+          };
         }
 
-        // 2. Enclosing Rule feature file
-        const linesBefore = document.getText({ start: { line: 0, character: 0 }, end: position }).split(/\r?\n/);
-        let enclosingRule = '';
-        for (let i = linesBefore.length - 1; i >= 0; i--) {
-          const m = linesBefore[i].trim().match(/^(?:Rule|Regla):\s*(.+)$/i);
-          if (m) {
-            enclosingRule = m[1].trim();
-            break;
-          }
-        }
-        if (enclosingRule) {
-          const normRule = enclosingRule.replace(/\\/g, '/').toLowerCase();
-          const normBase = normRule.split('/').pop() || normRule;
-          for (const [_, info] of scanner.config.scenarioAddresses.entries()) {
-            const normSource = info.sourceFile.replace(/\\/g, '/').toLowerCase();
-            if ((normSource.endsWith(normRule) || normSource.endsWith(normBase)) && info.tag === address) {
-              const fileName = info.sourceFile.split(/[/\\]/).pop();
-              return {
-                contents: {
-                  kind: MarkupKind.Markdown,
-                  value: [
-                    `### 🧪 Target Test Case: \`${info.tag}\``,
-                    `**Scenario:** ${info.title}`,
-                    `**File:** \`${fileName}\` (line ${info.line + 1})`,
-                    `**Rule:** \`${enclosingRule}\``
-                  ].join('\n\n')
-                }
-              };
+        const info = resolveScenarioReference(scanner, address, enclosingRule)
+          || resolveScenarioReference(scanner, address);
+        if (info) {
+          const fileName = info.sourceFile.split(/[/\\]/).pop();
+          return {
+            contents: {
+              kind: MarkupKind.Markdown,
+              value: [
+                `### 🧪 Target Test Case: \`${info.tag}\``,
+                `**Scenario:** ${info.title}`,
+                `**File:** \`${fileName}\` (line ${info.line + 1})`,
+                ...(enclosingRule ? [`**Rule:** \`${enclosingRule}\``] : [])
+              ].join('\n\n')
             }
-          }
-        }
-
-        // 3. Workspace-wide scenario search
-        for (const [_, info] of scanner.config.scenarioAddresses.entries()) {
-          if (info.tag === address) {
-            const fileName = info.sourceFile.split(/[/\\]/).pop();
-            return {
-              contents: {
-                kind: MarkupKind.Markdown,
-                value: [
-                  `### 🧪 Target Test Case: \`${info.tag}\``,
-                  `**Scenario:** ${info.title}`,
-                  `**File:** \`${fileName}\` (line ${info.line + 1})`
-                ].join('\n\n')
-              }
-            };
-          }
+          };
         }
       } else {
-        const targetScenario = scanner.config.scenarioAddresses.get(address) || scanner.config.scenarios.get(address);
+        const targetScenario = resolveScenarioReference(scanner, address, enclosingRule)
+          || resolveScenarioReference(scanner, address);
         if (targetScenario) {
           const fileName = targetScenario.sourceFile.split(/[/\\]/).pop();
           return {
@@ -245,20 +233,21 @@ export function provideHover(
     const tcTag = tcHoverMatch[1];
     const matchIdx = lineText.indexOf(tcTag);
     if (position.character >= matchIdx && position.character <= matchIdx + tcTag.length) {
-      for (const [_, info] of scanner.config.scenarioAddresses.entries()) {
-        if (info.tag === tcTag) {
-          const fileName = info.sourceFile.split(/[/\\]/).pop();
-          return {
-            contents: {
-              kind: MarkupKind.Markdown,
-              value: [
-                `### 🧪 Target Test Case: \`${info.tag}\``,
-                `**Scenario:** ${info.title}`,
-                `**File:** \`${fileName}\` (line ${info.line + 1})`
-              ].join('\n\n')
-            }
-          };
-        }
+      const enclosingRule = findEnclosingRule(document.getText(), position.line);
+      const info = resolveScenarioReference(scanner, tcTag, enclosingRule)
+        || resolveScenarioReference(scanner, tcTag);
+      if (info) {
+        const fileName = info.sourceFile.split(/[/\\]/).pop();
+        return {
+          contents: {
+            kind: MarkupKind.Markdown,
+            value: [
+              `### 🧪 Target Test Case: \`${info.tag}\``,
+              `**Scenario:** ${info.title}`,
+              `**File:** \`${fileName}\` (line ${info.line + 1})`
+            ].join('\n\n')
+          }
+        };
       }
     }
   }
@@ -267,15 +256,7 @@ export function provideHover(
   const scenarioHeaderMatch = lineText.match(/^(?:\s*Scenario|\s*Escenario|\s*Scenario Outline|\s*Esquema del escenario):\s*(.*)$/i);
   if (scenarioHeaderMatch) {
     const rawTarget = scenarioHeaderMatch[1].trim();
-    let ruleFileName = '';
-    const docLines = document.getText().split(/\r?\n/);
-    for (let j = position.line - 1; j >= 0; j--) {
-      const rm = docLines[j].trim().match(/^(?:Rule|Regla):\s*(.*)$/i);
-      if (rm) {
-        ruleFileName = rm[1].trim();
-        break;
-      }
-    }
+    const ruleFileName = findEnclosingRule(document.getText(), position.line) || '';
 
     if (ruleFileName) {
       if (rawTarget === '*') {
@@ -292,56 +273,26 @@ export function provideHover(
         };
       }
 
-      const normRule = ruleFileName.replace(/\\/g, '/').toLowerCase();
-      const normBase = normRule.split('/').pop() || normRule;
-      const cleanTarget = rawTarget.toLowerCase().replace(/^@/, '');
-
-      for (const [addr, info] of scanner.config.scenarioAddresses.entries()) {
-        const normAddr = addr.replace(/\\/g, '/').toLowerCase();
-        const normSource = info.sourceFile.replace(/\\/g, '/').toLowerCase();
-        const matchesRule = normAddr.includes(normBase) || normSource.includes(normBase);
-        if (!matchesRule) continue;
-
-        const cleanTag = info.tag.replace(/^@/, '').toLowerCase();
-        const cleanTitle = info.title.toLowerCase();
-
-        if (
-          cleanTarget === cleanTag ||
-          rawTarget.toLowerCase() === info.tag.toLowerCase() ||
-          cleanTarget === cleanTitle ||
-          rawTarget.toLowerCase() === cleanTitle ||
-          normAddr === rawTarget.toLowerCase().replace(/\\/g, '/') ||
-          normAddr.endsWith(cleanTarget)
-        ) {
-          const fileName = info.sourceFile.split(/[/\\]/).pop();
-          return {
-            contents: {
-              kind: MarkupKind.Markdown,
-              value: [
-                `### 🧪 Test Case Target: \`${info.tag}\``,
-                `**Title:** ${info.title}`,
-                `**Resource Scope:** \`${info.scope}\``,
-                `**State Address:** \`${info.address}\``,
-                `---`,
-                `*Rule File:* \`${ruleFileName}\` -> \`${fileName}\` (line ${info.line + 1})`
-              ].join('\n\n')
-            }
-          };
-        }
+      const info = resolveScenarioReference(scanner, rawTarget, ruleFileName);
+      if (info) {
+        const fileName = info.sourceFile.split(/[/\\]/).pop();
+        return {
+          contents: {
+            kind: MarkupKind.Markdown,
+            value: [
+              `### 🧪 Test Case Target: \`${info.tag}\``,
+              `**Title:** ${info.title}`,
+              `**Resource Scope:** \`${info.scope}\``,
+              `**State Address:** \`${info.address}\``,
+              `---`,
+              `*Rule File:* \`${ruleFileName}\` -> \`${fileName}\` (line ${info.line + 1})`
+            ].join('\n\n')
+          }
+        };
       }
     } else {
       // Direct scenario target lookup without Rule:
-      let targetScenario = scanner.config.scenarioAddresses.get(rawTarget) || scanner.config.scenarios.get(rawTarget);
-      if (!targetScenario) {
-        const cleanTarget = rawTarget.replace(/\\/g, '/');
-        for (const [addr, info] of scanner.config.scenarioAddresses.entries()) {
-          const normAddr = addr.replace(/\\/g, '/');
-          if (normAddr.toLowerCase() === cleanTarget.toLowerCase() || normAddr.toLowerCase().endsWith(cleanTarget.toLowerCase())) {
-            targetScenario = info;
-            break;
-          }
-        }
-      }
+      const targetScenario = resolveScenarioReference(scanner, rawTarget);
       if (targetScenario) {
         const fileName = targetScenario.sourceFile.split(/[/\\]/).pop();
         return {
@@ -365,7 +316,11 @@ export function provideHover(
   const markTargetHoverMatch = lineText.match(/^\s*\*\s*mark\s+target\s*=\s*(.+)$/i);
   if (markTargetHoverMatch) {
     const rawTarget = markTargetHoverMatch[1].trim().replace(/^["']|["']$/g, '');
-    const targetScenario = scanner.config.scenarioAddresses.get(rawTarget) || scanner.config.scenarios.get(rawTarget);
+    const targetScenario = resolveScenarioReference(
+      scanner,
+      rawTarget,
+      findEnclosingRule(document.getText(), position.line)
+    ) || resolveScenarioReference(scanner, rawTarget);
     if (targetScenario) {
       const fileName = targetScenario.sourceFile.split(/[/\\]/).pop();
       return {
@@ -390,37 +345,9 @@ export function provideHover(
     idMatches.find(m => position.character >= m.index && position.character <= m.index + m.length) ||
     idMatches[0];
   if (idMatch) {
-    const tag = idMatch.rawTag.toLowerCase();
-    const normTag = idMatch.normalizedTag;
-
-    // Check if within an enclosing Rule: in a testrun file
-    let scenario = null;
-    let ruleFileName = '';
-    const docLines = document.getText().split(/\r?\n/);
-    for (let j = position.line - 1; j >= 0; j--) {
-      const rm = docLines[j].trim().match(/^(?:Rule|Regla):\s*(.*)$/i);
-      if (rm) {
-        ruleFileName = rm[1].trim();
-        break;
-      }
-    }
-
-    if (ruleFileName) {
-      const normRule = ruleFileName.replace(/\\/g, '/').toLowerCase();
-      const normBase = normRule.split('/').pop() || normRule;
-      for (const [addr, info] of scanner.config.scenarioAddresses.entries()) {
-        const normAddr = addr.replace(/\\/g, '/').toLowerCase();
-        const normSource = info.sourceFile.replace(/\\/g, '/').toLowerCase();
-        if ((normAddr.includes(normBase) || normSource.includes(normBase)) && (normAddr.endsWith(tag) || normAddr.endsWith(normTag))) {
-          scenario = info;
-          break;
-        }
-      }
-    }
-
-    if (!scenario) {
-      scenario = findScenarioByIdentityTag(scanner.config.scenarios, tag, scanner.config.identities, idMatch.scope) || null;
-    }
+    const ruleFileName = findEnclosingRule(document.getText(), position.line) || '';
+    const scenario = resolveScenarioReference(scanner, idMatch.rawTag, ruleFileName)
+      || resolveScenarioReference(scanner, idMatch.rawTag);
 
     if (scenario) {
       const fileName = scenario.sourceFile.split(/[/\\]/).pop();
@@ -586,8 +513,7 @@ export function provideHover(
   const ruleMatch = lineText.match(/^(?:\s*Rule|\s*Regla):\s*([a-zA-Z0-9_./-]+\.(?:case|run|plan|bug)\.feature)/i);
   if (ruleMatch) {
     const rawPath = ruleMatch[1].trim();
-    const feat = scanner.featureFiles.get(rawPath) ||
-      [...scanner.featureFiles.values()].find(f => f.relPath.endsWith(rawPath) || f.fullPath.endsWith(rawPath));
+    const feat = resolveFeatureReference(scanner, rawPath);
     if (feat) {
       const scopeLabel = feat.scope === 'testrun' ? 'Test Run Suite' : (feat.scope === 'testplan' ? 'Test Plan' : (feat.scope === 'bug' ? 'Defect / Bug Report' : 'Test Case Feature'));
       return {

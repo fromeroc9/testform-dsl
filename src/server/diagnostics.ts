@@ -7,6 +7,11 @@ import {
   findAllIdentityMatchesInLine,
   parseIdentityPattern
 } from '../shared/identity';
+import {
+  findEnclosingRule,
+  resolveDocumentTag,
+  resolveScenarioReference
+} from './reference-resolver';
 
 export function validateTextDocument(
   textDocument: TextDocument,
@@ -96,43 +101,14 @@ export function validateTextDocument(
 
       // 3.1 Internal reference (starts with @, e.g. @tc-1)
       if (targetAddress.startsWith('@')) {
-        let tagFound = false;
-        // Check in current text
-        const tagRegex = new RegExp(`^\\s*${targetAddress.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'm');
-        if (tagRegex.test(text)) {
-          tagFound = true;
-        } else {
-          // Check if enclosing rule points to a feature file containing this tag
-          const linesBeforeMatch = text.substring(0, startOffset).split(/\r?\n/);
-          let ruleTarget = '';
-          for (let li = linesBeforeMatch.length - 1; li >= 0; li--) {
-            const rm = linesBeforeMatch[li].trim().match(/^(?:Rule|Regla):\s*(.+)$/i);
-            if (rm) {
-              ruleTarget = rm[1].trim();
-              break;
-            }
-          }
-          if (ruleTarget) {
-            const normRule = ruleTarget.replace(/\\/g, '/').toLowerCase();
-            const normBase = normRule.split('/').pop() || normRule;
-            for (const [addr, info] of scanner.config.scenarioAddresses.entries()) {
-              const normSource = info.sourceFile.replace(/\\/g, '/').toLowerCase();
-              if ((normSource.endsWith(normRule) || normSource.endsWith(normBase)) && info.tag === targetAddress) {
-                tagFound = true;
-                break;
-              }
-            }
-          }
-          // Also check across workspace scenarios
-          if (!tagFound) {
-            for (const [_, info] of scanner.config.scenarioAddresses.entries()) {
-              if (info.tag === targetAddress) {
-                tagFound = true;
-                break;
-              }
-            }
-          }
-        }
+        const dependencyLine = textDocument.positionAt(startOffset).line;
+        const enclosingRule = findEnclosingRule(text, dependencyLine);
+        const tagFound = Boolean(
+          (enclosingRule
+            ? resolveScenarioReference(scanner, targetAddress, enclosingRule)
+            : resolveDocumentTag(textDocument, dependencyLine, targetAddress, scanner)) ||
+          resolveScenarioReference(scanner, targetAddress)
+        );
 
         if (!tagFound) {
           diagnostics.push({
@@ -147,7 +123,8 @@ export function validateTextDocument(
         }
       } else {
         // 3.2 External reference (contains path or .feature) -> check in workspace addresses
-        const targetExists = scanner.config.scenarioAddresses.has(targetAddress);
+        const enclosingRule = findEnclosingRule(text, textDocument.positionAt(startOffset).line);
+        const targetExists = resolveScenarioReference(scanner, targetAddress, enclosingRule);
         if (!targetExists) {
           diagnostics.push({
             severity: DiagnosticSeverity.Warning,
