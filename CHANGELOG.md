@@ -7,28 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [1.0.7] - 2026-11-30
 
 ### Added
 
 - **Feature-Level Identity Tag Diagnostics (`src/server/diagnostics.ts`):**
   - Added an error diagnostic when testcase or bug identity tags are placed on a `Feature:` instead of an individual `Scenario:`.
-
-### Changed
-
-- **Licensing & Documentation:**
-  - Relicensed the extension under Apache-2.0 and refreshed the README with the current ecosystem and feature overview.
-
-### Fixed
-
-- **Rule-Scoped Reference Resolution & File Marks (`src/server/reference-resolver.ts`):**
-  - Resolve testcase, testrun, testplan, and bug references under `Rule:` consistently with the CLI, including case-insensitive identity tags.
-  - Added definition, hover, and completion support for `* set run` and local `* set attach` file references.
-
-## [1.0.7] - 2026-11-27
-
-### Added
-
 - **Official `@fromeroc9/testform/sdk` Integration & Type Bridge (`src/shared/sdk-bridge.ts`, `test/sdk-integration.test.ts`):**
   - Integrated official `@fromeroc9/testform@1.1.1` (`@fromeroc9/testform/sdk`) into `package.json` dependencies and created `src/shared/sdk-bridge.ts` providing safe re-exports for constants (`CONFIG_FILE_NAMES`, `FILE_STATE`, `FILE_BACKEND`, `FILE_CONFIG`, `FILE_DATA`, `SCOPE_CONFIG`, `SCOPE_RESOURCE_MAP`, `VERSION_STATE`), parser types (`ParserScenario`, `ParserStep`, `ParserFeature`, `ParserRule`), and core plan/sync functions (`calculatePlan`, `hashScenario`, `detectAttributeDrift`, `compareCustomFields`, `LocalBackend`).
   - Added unit test suite in `test/sdk-integration.test.ts` covering SDK re-exports, scenario hashing, attribute drift detection, and plan calculation.
@@ -39,6 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Updated `WorkspaceScanner` and `TestformTestController` to locate project boundaries and configuration files dynamically via SDK `CONFIG_FILE_NAMES` (`main.yml`, `testform.yml`, etc.) instead of hardcoded lists.
   - Aligned default scopes and scaffold paths in `WorkspaceScanner` directly with `SCOPE_CONFIG` from the Testform SDK.
   - Updated `StateView` and `TestformTestController` to use canonical `FILE_STATE` and `FILE_BACKEND` constants, and externalized optional peer dependencies in `esbuild.js` (`@aws-sdk/*`, `@azure/storage-blob`, `@google-cloud/storage`, `docx`, `exceljs`, `typescript`).
+
+- **Licensing & Documentation:**
+  - Relicensed the extension under Apache-2.0 and refreshed the README with the current ecosystem and feature overview.
+
+### Fixed
+
+- **Rule-Scoped Reference Resolution & File Marks (`src/server/reference-resolver.ts`):**
+  - Resolve testcase, testrun, testplan, and bug references under `Rule:` consistently with the CLI, including case-insensitive identity tags.
+  - Added definition, hover, and completion support for `* set run` and local `* set attach` file references.
 
 ---
 
