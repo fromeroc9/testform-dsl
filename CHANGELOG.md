@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Updated `@fromeroc9/testform` to `1.1.2` and verified the public `@fromeroc9/testform/sdk` subpath through the extension integration tests.
 - **Hosted Studio Discovery (`README.md`):**
   - Added the Testform Studio deployment on Vercel to the extension README and ecosystem links.
+  - Repaired corrupted README headings, ecosystem icons, separators, and bilingual text so Marketplace and GitHub render the document correctly.
 
 ---
 
