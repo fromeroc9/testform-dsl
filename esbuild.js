@@ -22,7 +22,7 @@ const clientConfig = {
   external: externalDeps,
   format: 'cjs',
   platform: 'node',
-  target: 'node18',
+  target: 'node22',
   sourcemap: !isProduction,
   minify: isProduction,
   logLevel: 'info'
@@ -36,7 +36,7 @@ const serverConfig = {
   external: externalDeps,
   format: 'cjs',
   platform: 'node',
-  target: 'node18',
+  target: 'node22',
   sourcemap: !isProduction,
   minify: isProduction,
   logLevel: 'info'

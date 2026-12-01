@@ -1,4 +1,4 @@
-﻿<p align="center">
+<p align="center">
   <img src="assets/logo.png" alt="Testform Logo" width="90" height="90" />
 </p>
 
@@ -13,14 +13,14 @@
   <a href="https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl"><img src="https://img.shields.io/visual-studio-marketplace/v/fromeroc9.testform-dsl?color=blue&label=VS%20Marketplace" alt="Visual Studio Marketplace Version" /></a>
   <a href="https://open-vsx.org/extension/fromeroc9/testform-dsl"><img src="https://img.shields.io/badge/Open%20VSX-Registry-9E00FF?style=flat-square&logo=eclipseche&logoColor=white" alt="Open VSX Registry" /></a>
   <a href="https://www.npmjs.com/package/@fromeroc9/testform"><img src="https://img.shields.io/npm/v/@fromeroc9/testform?style=flat-square&color=4F46E5&label=CLI%20beta" alt="NPM Beta Version" /></a>
-  <a href="https://github.com/fromeroc9/testform-studio"><img src="https://img.shields.io/badge/Testform%20Studio-Web%20%26%20Desktop-7950F2?style=flat-square&logo=react&logoColor=white" alt="Testform Studio" /></a>
+  <a href="https://testform-studio.vercel.app"><img src="https://img.shields.io/badge/Testform%20Studio-Live%20on%20Vercel-7950F2?style=flat-square&logo=vercel&logoColor=white" alt="Open Testform Studio" /></a>
   <a href="https://fromeroc9.github.io/testform-docs/"><img src="https://img.shields.io/badge/docs-testform-blue?style=flat-square&logo=gitbook&logoColor=white" alt="Documentation Portal" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License: Apache-2.0" /></a>
 </p>
 
 ---
 
-## 🌟 Overview
+## ?? Overview
 
 The **Testform** extension transforms Visual Studio Code into a full-featured Integrated Development Environment (IDE) for **Test-as-Code (TaC)**. 
 
@@ -28,21 +28,23 @@ Whether you are writing declarative test cases, orchestrating test runs, managin
 
 ---
 
-## 🌐 The Testform Ecosystem
+## ?? The Testform Ecosystem
 
 The Testform ecosystem brings declarative Test-as-Code to your entire engineering workflow through complementary, specialized solutions:
 
 | Solution | Description | Repositories & Registries |
 | :--- | :--- | :--- |
-| ⚡ **Testform CLI & SDK** | Core declarative Test-as-Code state orchestration engine for Git. Planning, reconciliation, and reporting. | [![NPM](https://img.shields.io/badge/npm-package-CB3837?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@fromeroc9/testform) · [GitHub: fromeroc9/testform](https://github.com/fromeroc9/testform) |
-| 🖥️ **Testform Studio** | Modern visual desktop & web IDE for Test-as-Code. Visual canvases for Test Cases, Runs, Plans, Defects, and Drift Inspection. | [![GitHub Studio](https://img.shields.io/badge/GitHub-testform--studio-7950F2?style=flat-square&logo=github&logoColor=white)](https://github.com/fromeroc9/testform-studio) · [GitHub: fromeroc9/testform-studio](https://github.com/fromeroc9/testform-studio) |
-| 🧩 **VS Code Extension** | Official IDE language support: Testform DSL IntelliSense, syntax highlighting, Test Explorer, and state visualizer. | [![VS Code](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl) [![Open VSX](https://img.shields.io/badge/Open%20VSX-Registry-9E00FF?style=flat-square&logo=eclipseche&logoColor=white)](https://open-vsx.org/extension/fromeroc9/testform-dsl) · [GitHub: fromeroc9/testform-vscode](https://github.com/fromeroc9/testform-vscode) |
-| 📖 **Documentation Portal** | Comprehensive bilingual documentation, guides, architecture deep-dives, CLI reference, and API specs. | 🌐 **[testform-docs Portal](https://fromeroc9.github.io/testform-docs/)** · [GitHub: fromeroc9/testform-docs](https://github.com/fromeroc9/testform-docs) |
-| 🤖 **Testform MCP Server** | Model Context Protocol server exposing Testform to AI assistants (Antigravity, Cursor, Claude Code, Windsurf). | [![NPM](https://img.shields.io/badge/npm-MCP%20Server-22C55E?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@fromeroc9/testform-mcp) · [GitHub: fromeroc9/testform-mcp](https://github.com/fromeroc9/testform-mcp) |
+| ? **Testform CLI & SDK** | Core declarative Test-as-Code state orchestration engine for Git. Planning, reconciliation, and reporting. | [![NPM](https://img.shields.io/badge/npm-package-CB3837?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@fromeroc9/testform) � [GitHub: fromeroc9/testform](https://github.com/fromeroc9/testform) |
+| ??? **Testform Studio** | Modern visual desktop & web IDE for Test-as-Code. Visual canvases for Test Cases, Runs, Plans, Defects, and Drift Inspection. | 🌐 **[Open on Vercel](https://testform-studio.vercel.app)** · [GitHub: fromeroc9/testform-studio](https://github.com/fromeroc9/testform-studio) |
+| ?? **VS Code Extension** | Official IDE language support: Testform DSL IntelliSense, syntax highlighting, Test Explorer, and state visualizer. | [![VS Code](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl) [![Open VSX](https://img.shields.io/badge/Open%20VSX-Registry-9E00FF?style=flat-square&logo=eclipseche&logoColor=white)](https://open-vsx.org/extension/fromeroc9/testform-dsl) � [GitHub: fromeroc9/testform-vscode](https://github.com/fromeroc9/testform-vscode) |
+| ?? **Documentation Portal** | Comprehensive bilingual documentation, guides, architecture deep-dives, CLI reference, and API specs. | ?? **[testform-docs Portal](https://fromeroc9.github.io/testform-docs/)** � [GitHub: fromeroc9/testform-docs](https://github.com/fromeroc9/testform-docs) |
+| ?? **Testform MCP Server** | Model Context Protocol server exposing Testform to AI assistants (Antigravity, Cursor, Claude Code, Windsurf). | [![NPM](https://img.shields.io/badge/npm-MCP%20Server-22C55E?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@fromeroc9/testform-mcp) � [GitHub: fromeroc9/testform-mcp](https://github.com/fromeroc9/testform-mcp) |
 
 ---
 
-## 📦 Installation
+## ?? Installation
+
+Requires **Node.js 22.23.4 or newer** for the bundled Testform CLI and SDK.
 
 Install the Testform extension directly from your preferred marketplace or CLI:
 
@@ -55,9 +57,9 @@ Install the Testform extension directly from your preferred marketplace or CLI:
 
 ---
 
-## 🚀 Key Features
+## ?? Key Features
 
-### 1. ⚡ Gherkin & Testform DSL IntelliSense
+### 1. ? Gherkin & Testform DSL IntelliSense
 * **Expression Autocompletion:** Native autocompletion for `${var.*}`, `${local.*}`, `${data.*}`, `${module.*}`, and environment variables `${env.*}` directly inside `.feature` steps and docstrings.
 * **Built-in Functions:** Full IntelliSense and argument snippet insertion for core functions:
   * **Strings:** `lower()`, `upper()`, `trim()`, `trimprefix()`, `trimsuffix()`, `startswith()`, `endswith()`, `replace()`, `split()`, `join()`, `format()`, `substr()`.
@@ -66,32 +68,32 @@ Install the Testform extension directly from your preferred marketplace or CLI:
 * **Smart Tag Suggestions:** Context-aware completion for identity tags (`@tc-X`, `@tr-X`, `@tp-X`, `@bg-X`) automatically calculating the next available sequential ID.
 * **Custom Field Tags:** Auto-suggests custom fields and their permitted enum values (e.g. `@priority:Critical`, `@component:Auth`, `@severity:Blocker`).
 
-### 2. 🔄 Multi-Layer Variable & Manifest Autoload
+### 2. ?? Multi-Layer Variable & Manifest Autoload
 * Testform continuously monitors your workspace, aggregating variables and local definitions across:
   1. Base manifests (`main.yml`, `testform.yml`).
   2. Domain modular manifests (`variable.yml`, `variables.yml`, `locals.yml`, `data.yml`, `resource.yml`, `output.yml`).
   3. Environment auto-load files (`*.vars.yml`, `*.vars.yaml`) loaded in strict alphabetical order.
 * Immediate autocompletion with live type badges, defaults, and source file locations.
 
-### 3. 🔍 Go to Definition & Hover Documentation
+### 3. ?? Go to Definition & Hover Documentation
 * **F12 / Ctrl+Click:** Jump directly from any `${var.endpoint}` or `${local.auth_token}` reference in a `.feature` file to its YAML definition line.
 * **Rich Hover Cards:** Hover over any variable, local, or module output to inspect its evaluated expression, default value, type, description, and source manifest path.
 * **Cross-File Dependency Navigation:** Navigate `@depends_on("path/to.case.feature.@tc-1")` references with instant jump-to-target.
 
-### 4. 🛡️ Real-Time Diagnostics & Quality Gates
+### 4. ??? Real-Time Diagnostics & Quality Gates
 * **Undeclared Variables:** Highlights `${var.foo}` or `${local.bar}` references that do not exist in workspace manifests as editor warnings.
 * **Feature-Level Tag Governance (`no-feature-tags`):** Strictly enforces that scenario identity tags (`@tc-X`, `@bg-X`) belong on individual scenarios and never on the `Feature:` line.
 * **Dependency Directives (`@depends_on`):** Detects empty dependency targets, self-dependencies, non-existent internal tags, and missing target feature files.
 * **Identity Uniqueness:** Flags duplicate identity tags (`@tc-X`, `@tr-X`, `@tp-X`, `@bg-X`) before you run `testform plan` or push to version control.
 * **Schema Validation:** In-editor schema validation for `main.yml`, `variable.yml`, and `*.vars.yml`.
 
-### 5. 🧪 Native Test Explorer (VS Code Test Controller)
+### 5. ?? Native Test Explorer (VS Code Test Controller)
 * Deep integration with VS Code's native **Testing** sidebar.
 * Automatically discovers executable test suites (`.run.feature`) and individual test scenarios.
 * Run tests directly from gutter Play icons next to scenarios or feature titles.
 * **Live State Synchronization:** Watches `testform.state` and updates test statuses (`Passed`, `Failed`, `Skipped`, `Unexecuted`) dynamically as executions complete.
 
-### 6. 📊 Testform Activity Bar Views
+### 6. ?? Testform Activity Bar Views
 Located in the dedicated **Testform Activity Bar** tab:
 
 1. **Explorer (`testform.views.state`):**
@@ -115,24 +117,24 @@ Located in the dedicated **Testform Activity Bar** tab:
    * One-click triggers for all core Testform reports (`testcase-summary`, `testrun-summary`, `testrun-detailed`, `testplan-summary`, `defects`, `traceability`, `coverage`, `two-dimensional`, `test-case-activity`).
    * Instant export picker for **Markdown**, **Word (.docx)**, **Excel (.xlsx)**, **JSON**, or **CSV**.
 
-### 7. 📑 Specs & Execution Hub (Webview Dashboard)
+### 7. ?? Specs & Execution Hub (Webview Dashboard)
 * Open a full-screen, interactive dashboard via `Testform: Open Test Cases, Runs & Plans Hub`.
 * Search, filter by tags, and visualize all specifications across your repository.
 * Jump directly to any feature file line or execute targeted speculative plans (`testform plan -target=...`) directly from the UI.
 
-### 8. 🌐 Isolated Workspace Switcher
+### 8. ?? Isolated Workspace Switcher
 * View and switch between active workspaces (`default`, `staging`, `production`) from the status bar item `$(layers) Testform: <workspace>`.
 * Automatically tracks `.testform/environment`.
 * Prompt-based creation (`testform workspace new <name>`) and deletion of isolated test environments.
 
-### 9. ✨ Intelligent Gherkin Formatter
+### 9. ? Intelligent Gherkin Formatter
 * Format `.feature` files instantly via `Shift+Alt+F` / `editor.action.formatDocument`.
 * Automatically aligns Feature, Rule, Background, Scenario, steps (`Given`/`When`/`Then`), DocStrings, and Data Tables.
-* Full bilingual keyword support (English and Spanish: `Característica`, `Regla`, `Antecedentes`, `Escenario`, `Dado`, `Cuando`, `Entonces`, `Y`, `Pero`, `Ejemplos`).
+* Full bilingual keyword support (English and Spanish: `Caracter�stica`, `Regla`, `Antecedentes`, `Escenario`, `Dado`, `Cuando`, `Entonces`, `Y`, `Pero`, `Ejemplos`).
 
 ---
 
-## ⌨️ Command Palette Catalog
+## ?? Command Palette Catalog
 
 Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS) and type `Testform`:
 
@@ -157,7 +159,7 @@ Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS) and type `Testform`:
 
 ---
 
-## ⚙️ Configuration Settings
+## ?? Configuration Settings
 
 Customize extension behavior in your `settings.json`:
 
@@ -191,7 +193,7 @@ Customize extension behavior in your `settings.json`:
 
 ---
 
-## 💡 Code Snippets
+## ?? Code Snippets
 
 ### Gherkin Snippets (`.feature`)
 
@@ -218,14 +220,14 @@ Customize extension behavior in your `settings.json`:
 
 ---
 
-## 📚 Official Documentation
+## ?? Official Documentation
 
 Comprehensive guides, API specifications, and interactive language references are available at the official portal:
 
-👉 **[https://fromeroc9.github.io/testform-docs/](https://fromeroc9.github.io/testform-docs/)**
+?? **[https://fromeroc9.github.io/testform-docs/](https://fromeroc9.github.io/testform-docs/)**
 
 ---
 
-## 📄 License
+## ?? License
 
 This extension is open-source software licensed under the **[Apache-2.0 License](LICENSE)**.
