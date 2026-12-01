@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.8] - 2026-12-01
+
+### Changed
+
+- **Node.js 22 Runtime & Build (`package.json`, `esbuild.js`):**
+  - Raised the supported runtime requirement to Node.js `>=22.23.4`.
+  - Compiled extension client and language server bundles for the Node 22 target.
+- **Current Testform SDK Dependency:**
+  - Updated `@fromeroc9/testform` to `1.1.2` and verified the public `@fromeroc9/testform/sdk` subpath through the extension integration tests.
+- **Hosted Studio Discovery (`README.md`):**
+  - Added the Testform Studio deployment on Vercel to the extension README and ecosystem links.
+
+---
+
 ## [1.0.7] - 2026-11-30
 
 ### Added
