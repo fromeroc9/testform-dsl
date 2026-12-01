@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.9] - 2026-12-01
+
+### Changed
+
+- **Current Testform SDK Dependency:**
+  - Updated `@fromeroc9/testform` to `1.1.3` and verified the public `@fromeroc9/testform/sdk` subpath through the extension integration tests.
+
 ## [1.0.8] - 2026-12-01
 
 ### Changed

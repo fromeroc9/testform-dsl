@@ -2,7 +2,7 @@
   "name": "testform-dsl",
   "displayName": "Testform DSL",
   "description": "Declarative Test-as-Code orchestration for Git: Gherkin IntelliSense, variables autoload, native Test Explorer, state management, and quality gates.",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "publisher": "fromeroc9",
   "license": "Apache-2.0",
   "author": "Flavio Romero <flavio.arc9@gmail.com>",
@@ -890,6 +890,6 @@
     "@azure/msal-node": "^7.0.3"
   },
   "dependencies": {
-    "@fromeroc9/testform": "1.1.2"
+    "@fromeroc9/testform": "^1.1.4"
   }
 }
